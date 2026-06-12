@@ -19,7 +19,25 @@ const modeButtons = document.querySelectorAll(".mode-btn");
 const taskForm = document.getElementById("taskForm");
 const taskInput = document.getElementById("taskInput");
 const taskList = document.getElementById("taskList");
-const alarmSound = document.getElementById("alarmSound");
+
+// --- アラーム音 ---
+function playAlarm() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.value = 880;
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.start();
+    oscillator.stop(ctx.currentTime + 0.6);
+  } catch (e) {
+    // 再生に失敗しても無視する
+  }
+}
 
 // --- タイマー表示更新 ---
 function updateDisplay() {
@@ -63,7 +81,7 @@ function tick() {
     timerId = null;
     startBtn.disabled = false;
     pauseBtn.disabled = true;
-    alarmSound.play().catch(() => {});
+    playAlarm();
 
     if (currentMode === "work") {
       sessionCount++;
